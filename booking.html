@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Book Tour | Bharat Travels</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="assets/css/style.css">
+
+<!-- jsPDF (UMD – stable) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+.booking-box {
+  max-width: 900px;
+  margin: -120px auto 80px;
+  background: #fff;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+}
+.booking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+  gap: 20px;
+}
+.gender-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+}
+.confirmation {
+  display: none;
+  text-align: center;
+}
+.confirmation h2 {
+  color: #2e7d32;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero" style="min-height:350px;">
+  <div class="container">
+    <h2 class="h1 hero-title">Tour Booking</h2>
+    <p class="hero-text">Fill details • Confirm • Download Ticket</p>
+  </div>
+</section>
+
+<!-- BOOKING FORM -->
+<div class="booking-box">
+
+  <form id="bookingForm">
+
+    <h2 class="h2">Passenger Details</h2>
+
+    <div class="booking-grid">
+      <input class="input-field" id="name" placeholder="Full Name" required>
+      <input class="input-field" id="mobile" placeholder="Mobile Number" required>
+      <input class="input-field" id="email" type="email" placeholder="Email Address" required>
+      <input class="input-field" id="age" type="number" placeholder="Age" required>
+    </div>
+
+    <div class="gender-row">
+      <strong>Gender:</strong>
+      <label><input type="radio" name="gender" value="Male" checked> Male</label>
+      <label><input type="radio" name="gender" value="Female"> Female</label>
+      <label><input type="radio" name="gender" value="Other"> Other</label>
+    </div>
+
+    <br>
+
+    <div class="booking-grid">
+      <div class="booking-grid">
+  <input
+    class="input-field"
+    id="fromPlace"
+    placeholder="Starting Place (e.g. Mumbai)"
+    required
+  >
+
+  <input
+    class="input-field"
+    id="toPlace"
+    placeholder="Destination (e.g. Goa)"
+    required
+  >
+</div>
+
+      <input class="input-field" id="passengers" type="number" min="1" value="" placeholder="No of Passengers" required>
+    </div>
+
+    <br>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">
+      Confirm Booking
+    </button>
+
+  </form>
+
+  <!-- CONFIRMATION -->
+  <div class="confirmation" id="confirmation" style="display:none; text-align:center; margin-top:40px;">
+
+  <h2 class="h2" style="color:#2e7d32;">
+    ✅ Booking Confirmed
+  </h2>
+
+  <p style="margin:15px 0;">
+    Your ticket is ready. Click below to download your ticket PDF.
+  </p>
+
+ <!-- VERY CLEAR DOWNLOAD BUTTON -->
+<button
+  class="btn btn-primary"
+  id="downloadBtn"
+  style="
+    display:block;
+    margin:20px auto;
+    padding:14px 40px;
+    font-size:16px;
+  "
+>
+  ⬇ Download Ticket (PDF)
+</button>
+
+
+</div>
+
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // jsPDF instance (UMD safe)
+  const { jsPDF } = window.jspdf;
+
+  // Elements
+  const form = document.getElementById("bookingForm");
+  const confirmation = document.getElementById("confirmation");
+  const downloadBtn = document.getElementById("downloadBtn");
+
+  // Single source of truth
+  let booking = {};
+
+  /* ======================
+     FORM SUBMIT HANDLER
+  ====================== */
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    booking = {
+      id: "BT" + Math.floor(100000 + Math.random() * 900000),
+      name: document.getElementById("name").value.trim(),
+      mobile: document.getElementById("mobile").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      age: document.getElementById("age").value.trim(),
+      gender: document.querySelector("input[name='gender']:checked").value,
+      from: document.getElementById("fromPlace").value.trim(),
+      to: document.getElementById("toPlace").value.trim(),
+      passengers: document.getElementById("passengers").value.trim()
+    };
+
+    // UI update
+    form.style.display = "none";
+    confirmation.style.display = "block";
+  });
+
+  /* ======================
+     DOWNLOAD TICKET PDF
+  ====================== */
+  downloadBtn.addEventListener("click", function () {
+
+    const pdf = new jsPDF();
+
+    /* ===== HEADER BAR ===== */
+    pdf.setFillColor(33, 150, 243); // Blue
+    pdf.rect(0, 0, 210, 25, "F");
+
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(18);
+    pdf.text("BHARAT TRAVELS", 14, 16);
+
+    pdf.setFontSize(11);
+    pdf.text("TOUR TICKET", 160, 16);
+
+    pdf.setTextColor(0, 0, 0);
+
+    /* ===== BOOKING INFO ===== */
+    pdf.setFontSize(12);
+    pdf.setFont(undefined, "bold");
+    pdf.text("Booking Information", 14, 40);
+    pdf.line(14, 42, 196, 42);
+
+    pdf.setFont(undefined, "normal");
+    pdf.text(`Booking ID : ${booking.id}`, 14, 52);
+    pdf.text(`Status     : CONFIRMED`, 14, 60);
+
+    /* ===== PASSENGER DETAILS ===== */
+    pdf.setFont(undefined, "bold");
+    pdf.text("Passenger Details", 14, 75);
+    pdf.line(14, 77, 196, 77);
+
+    pdf.setFont(undefined, "normal");
+    pdf.text(`Name        : ${booking.name}`, 14, 87);
+    pdf.text(`Age / Gender: ${booking.age} / ${booking.gender}`, 14, 95);
+    pdf.text(`Mobile      : ${booking.mobile}`, 14, 103);
+    pdf.text(`Email       : ${booking.email}`, 14, 111);
+
+    /* ===== TRIP DETAILS ===== */
+    pdf.setFont(undefined, "bold");
+    pdf.text("Trip Details", 14, 126);
+    pdf.line(14, 128, 196, 128);
+
+    pdf.setFont(undefined, "normal");
+    pdf.text(`From        : ${booking.from}`, 14, 138);
+    pdf.text(`To          : ${booking.to}`, 14, 148);
+    pdf.text(`Passengers  : ${booking.passengers}`, 14, 158);
+
+    /* ===== FOOTER ===== */
+    pdf.setDrawColor(180);
+    pdf.line(14, 160, 196, 160);
+
+    pdf.setFontSize(10);
+    pdf.text("Thank you for booking with Bharat Travels.", 14, 170);
+    pdf.text("Helpline: +91 1234567891",14,178);
+
+    pdf.save(`Bharat_Travels_Ticket_${booking.id}.pdf`);
+  });
+
+});
+</script>
+
+
+
+</body>
+</html>
